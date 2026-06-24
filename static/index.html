@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Serial Terminal / CSV Logger</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="/static/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/common_static/common.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+  <header id="conn-bar-wrap">
+    <div id="conn-bar" class="osip-conn-bar"></div>
+    <!-- Moved into #conn-bar by app.js, between the port select and the
+         connect/disconnect button. Kept here in markup only as the source
+         template; this div is relocated on page load, not duplicated. -->
+    <div id="baud-row" class="input-row">
+      <label class="inp-label" for="inp-baud">Baud</label>
+      <select id="inp-baud">
+        <option value="9600">9600</option>
+        <option value="19200">19200</option>
+        <option value="38400">38400</option>
+        <option value="57600">57600</option>
+        <option value="115200" selected>115200</option>
+        <option value="230400">230400</option>
+        <option value="460800">460800</option>
+        <option value="921600">921600</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="panel">
+
+    <!-- LEFT: Terminal / Plot sub-tabs -->
+    <section id="terminal-section">
+
+      <div id="subtabs">
+        <button id="subtab-btn-terminal" class="subtab-btn active">Terminal</button>
+        <button id="subtab-btn-plot" class="subtab-btn">Plot</button>
+      </div>
+
+      <div id="subtab-terminal" class="subtab-content">
+        <div id="terminal-toolbar">
+          <label class="white" style="font-size:12px">
+            <input type="checkbox" id="chk-autoscroll" checked> Autoscroll
+          </label>
+          <label class="white" style="font-size:12px">
+            <input type="checkbox" id="chk-show-ts" checked> Timestamps
+          </label>
+          <button id="btn-term-pause" class="action-btn">Pause</button>
+          <button id="btn-term-clear" class="action-btn">Clear</button>
+          <span id="line-count" class="small-val" style="margin-left:auto">Lines: 0</span>
+        </div>
+        <div id="terminal" class="terminal"></div>
+        <div id="send-row" class="input-row">
+          <input id="inp-send" type="text" placeholder="Type a command and press Enter…" class="send-input">
+          <select id="sel-send-eol">
+            <option value="\n">\n</option>
+            <option value="\r\n">\r\n</option>
+            <option value="">none</option>
+          </select>
+          <button id="btn-send" class="action-btn">Send</button>
+        </div>
+      </div>
+
+      <div id="subtab-plot" class="subtab-content hidden">
+        <div id="plot-toolbar">
+          <div id="plot-columns-wrap">
+            <span class="small-val">Plot:</span>
+            <div id="plot-columns-list" class="small-val">Select a profile to choose columns.</div>
+          </div>
+          <label class="white" style="font-size:12px">
+            Window:
+            <select id="plot-window">
+              <option value="10">10 s</option>
+              <option value="30">30 s</option>
+              <option value="60">60 s</option>
+              <option value="120">120 s</option>
+              <option value="300">300 s</option>
+              <option value="0" selected>Continuous</option>
+            </select>
+          </label>
+          <button id="btn-plot-pause" class="action-btn">Pause</button>
+          <button id="btn-plot-clear" class="action-btn">Clear</button>
+          <button id="btn-plot-download" class="action-btn">Download Data</button>
+        </div>
+        <div id="plot-chart-container">
+          <canvas id="plot-chart"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT: Profile editor + parsing/logging -->
+    <section id="side-panel">
+
+      <div class="ctrl-group">
+        <span class="section-label">CSV Parsing Profile</span>
+        <div class="input-row">
+          <label class="inp-label" for="sel-profile">Active profile</label>
+          <select id="sel-profile">
+            <option value="">— none —</option>
+          </select>
+        </div>
+        <div class="input-row">
+          <button id="btn-new-profile" class="action-btn">New</button>
+          <button id="btn-edit-profile" class="action-btn">Edit…</button>
+          <button id="btn-delete-profile" class="action-btn danger-btn">Delete</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="section-label">Live Parse Preview</span>
+        <div id="parse-stats" class="small-val">No profile selected</div>
+        <table id="parse-preview-table" class="preview-table hidden"><tbody></tbody></table>
+      </div>
+
+      <div class="ctrl-group">
+        <span class="section-label">Data Capture</span>
+        <div class="input-row">
+          <label class="inp-label" for="inp-log-filename-override">Filename override</label>
+          <input id="inp-log-filename-override" type="text" placeholder="(optional)">
+        </div>
+        <button id="btn-log" class="action-btn">Start Logging</button>
+        <span id="log-status" class="small-val"></span>
+      </div>
+
+      <button id="btn-screenshot" class="action-btn">Screenshot</button>
+
+      <button id="btn-open-files" class="action-btn">Browse Files</button>
+
+    </section>
+
+  </main>
+
+  <div id="toast-container"></div>
+
+  <!-- ── Log files modal ──────────────────────────────────────────────── -->
+  <div id="log-files-modal" class="modal hidden">
+    <div class="modal-box modal-box-wide">
+      <h3>Log Files</h3>
+      <div id="log-panel"></div>
+      <div class="modal-footer">
+        <button id="btn-log-files-close" class="action-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Profile editor modal ─────────────────────────────────────────── -->
+  <div id="profile-editor-modal" class="modal hidden">
+    <div class="modal-box modal-box-wide">
+      <h3>Profile Editor</h3>
+
+      <div class="input-row">
+        <label class="inp-label" for="ed-name">Name</label>
+        <input id="ed-name" type="text" placeholder="My Profile">
+      </div>
+      <div class="input-row">
+        <label class="inp-label">Mode</label>
+        <label class="white" style="font-size:12px"><input type="radio" name="ed-mode" value="regex" checked> Pattern</label>
+        <label class="white" style="font-size:12px"><input type="radio" name="ed-mode" value="delimiter"> Delimiter</label>
+        <button id="btn-regex-help" class="help-btn" type="button" title="How does this work?">?</button>
+      </div>
+
+      <div id="ed-regex-block">
+        <div class="small-val">
+          Add pieces below in the order they appear in one line from your
+          device. "Text" pieces are typed exactly as they appear (spaces included).
+        </div>
+        <div id="ed-segments-list"></div>
+        <div class="input-row">
+          <button id="btn-add-text-seg" class="action-btn">+ Text</button>
+          <button id="btn-add-number-seg" class="action-btn">+ Number</button>
+          <button id="btn-add-textval-seg" class="action-btn">+ Text Value</button>
+        </div>
+        <div class="input-row">
+          <label class="inp-label">Generated pattern</label>
+          <code id="ed-generated-pattern" class="mono small-val">(empty)</code>
+        </div>
+      </div>
+
+      <div id="ed-delim-block" class="hidden">
+        <div class="input-row">
+          <label class="inp-label" for="sel-delim">Delimiter</label>
+          <select id="sel-delim">
+            <option value=",">Comma ,</option>
+            <option value=" ">Space</option>
+            <option value="\t">Tab</option>
+            <option value="custom">Custom…</option>
+          </select>
+        </div>
+        <div id="custom-delim-row" class="input-row hidden">
+          <label class="inp-label" for="inp-delim-custom">Custom delimiter</label>
+          <input id="inp-delim-custom" type="text" maxlength="4" value=";">
+        </div>
+        <div id="ed-fields-list"></div>
+        <button id="btn-add-field" class="action-btn">+ Add field</button>
+      </div>
+
+      <div class="input-row">
+        <label class="inp-label" for="ed-log-template">Log filename template</label>
+        <input id="ed-log-template" type="text" value="{name}_{timestamp}.csv">
+      </div>
+
+      <div id="ed-test-result" class="small-val"></div>
+
+      <div class="modal-footer">
+        <button id="btn-test-profile" class="action-btn">Test vs Last Line</button>
+        <button id="btn-save-profile" class="action-btn">Save Profile</button>
+        <button id="btn-profile-editor-close" class="action-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pattern builder help modal ──────────────────────────────────── -->
+  <div id="regex-help-modal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Pattern Builder Help</h3>
+      <div class="help-body">
+        <p>
+          You build a pattern out of small pieces, in the same left-to-right
+          order they appear in one line from your device. There are three kinds
+          of pieces:
+        </p>
+        <ul>
+          <li><strong>Text</strong> — type the literal text exactly as it appears, spaces included (e.g. <code>CH A </code> or <code> - </code>). Nothing needs escaping.</li>
+          <li><strong>Number</strong> — marks where a measurement value is. Give it a column name, pick Integer or Decimal, and (optionally) list any unit(s) that might appear right after the number.</li>
+          <li><strong>Text Value</strong> — for a non-numeric word, like a status (<code>OK</code>, <code>ERROR</code>, <code>RUN</code>).</li>
+        </ul>
+
+        <p><strong>Worked example</strong> — for a line like:</p>
+        <pre>CH A 1372.05 - CH B 1372.05 - CH C 1372.05 - CH D 0.00 - ...</pre>
+        <p>you'd add these pieces, in order:</p>
+        <table class="help-table">
+          <tbody>
+            <tr><td>Text</td><td><code>CH A </code></td></tr>
+            <tr><td>Number</td><td>name <code>CH A</code>, Decimal</td></tr>
+            <tr><td>Text</td><td><code> - CH B </code></td></tr>
+            <tr><td>Number</td><td>name <code>CH B</code>, Decimal</td></tr>
+            <tr><td>Text</td><td><code> - CH C </code></td></tr>
+            <tr><td>Number</td><td>name <code>CH C</code>, Decimal</td></tr>
+          </tbody>
+        </table>
+        <p>You don't need to cover the rest of the line (CH D onward) — matching stops once your pieces are satisfied.</p>
+
+        <p><strong>Units</strong> — if your device's reading sometimes prints as
+          <code>23V</code> and other times as <code>235mV</code> (same channel, different
+          range), open a Number piece's unit list and add both:
+        </p>
+        <table class="help-table">
+          <tbody>
+            <tr><td>Symbol</td><td>Conversion Factor</td></tr>
+            <tr><td><code>V</code></td><td><code>1</code></td></tr>
+            <tr><td><code>mV</code></td><td><code>0.001</code></td></tr>
+          </tbody>
+        </table>
+        <p>
+          The Conversion Factor only needs to be consistent <em>relative to the
+          other units in the same list</em> — here it says "1 mV = 0.001 of
+          whatever V equals." A reading of <code>23V</code> or <code>235mV</code>
+          will both be recognized (with or without a space before the unit).
+        </p>
+        <p>
+          By default the plain number is kept as-is, in whichever unit the
+          device sent. Two extra options live below the unit list:
+        </p>
+        <ul>
+          <li><strong>Convert all readings to</strong> — pick one unit (e.g. <code>V</code>) and every row gets recalculated into it: <code>23V</code> stays <code>23</code>, <code>235mV</code> becomes <code>0.235</code>. Picking <code>mV</code> instead would turn <code>2V</code> into <code>2000</code>.</li>
+          <li><strong>Also record the matched unit in its own column</strong> — adds a second column (named "<code>&lt;column&gt; Unit</code>") storing whichever unit symbol actually matched on that line, e.g. <code>V</code> or <code>mV</code> — useful even without conversion, just to know which range the reading came in on.</li>
+        </ul>
+
+        <p><strong>Positive / negative numbers</strong> — Number pieces always
+          accept an optional leading <code>+</code> or <code>-</code>
+          automatically. You don't need to do anything for <code>+234</code>
+          or <code>-345</code> to be read correctly — and a plain
+          <code>234</code> with no sign at all is treated as positive.</p>
+
+        <p><strong>Exponent notation</strong> — Number pieces also accept
+          scientific notation automatically, e.g. <code>34e-3</code> or
+          <code>2.1E+6</code>. Nothing to configure — just pick Integer or
+          Decimal as usual and a trailing <code>e</code>/<code>E</code>
+          exponent will be read correctly if your device sends one.</p>
+
+        <p><strong>Tip:</strong> after adding pieces, use the <strong>Test vs Last Line</strong>
+          button to check your pattern instantly against the most recent line seen
+          in the terminal — no need to start logging just to try it out.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-regex-help-close" class="action-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/common_static/common.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

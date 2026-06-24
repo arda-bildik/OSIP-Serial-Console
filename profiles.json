@@ -1,0 +1,138 @@
+[
+  {
+    "name": "Example - Pattern (Thermocouple)",
+    "mode": "regex",
+    "regex": "CH A ([+-]?\\d+(?:\\.\\d+)?) - CH B ([+-]?\\d+(?:\\.\\d+)?) - CH C ([+-]?\\d+(?:\\.\\d+)?)",
+    "columns": [
+      "CH A",
+      "CH B",
+      "CH C"
+    ],
+    "value_fields": [
+      {
+        "column": "CH A",
+        "group_index": 0
+      },
+      {
+        "column": "CH B",
+        "group_index": 1
+      },
+      {
+        "column": "CH C",
+        "group_index": 2
+      }
+    ],
+    "builder_segments": [
+      {
+        "type": "text",
+        "value": "CH A "
+      },
+      {
+        "type": "number",
+        "name": "CH A",
+        "kind": "decimal",
+        "units": [],
+        "convertTo": null,
+        "addUnitColumn": false
+      },
+      {
+        "type": "text",
+        "value": " - CH B "
+      },
+      {
+        "type": "number",
+        "name": "CH B",
+        "kind": "decimal",
+        "units": [],
+        "convertTo": null,
+        "addUnitColumn": false
+      },
+      {
+        "type": "text",
+        "value": " - CH C "
+      },
+      {
+        "type": "number",
+        "name": "CH C",
+        "kind": "decimal",
+        "units": [],
+        "convertTo": null,
+        "addUnitColumn": false
+      }
+    ],
+    "log_name_template": "{name}_{timestamp}.csv"
+  },
+  {
+    "name": "Example - Pattern with Unit Scaling (V/mV)",
+    "mode": "regex",
+    "regex": "Reading: ([+-]?\\d+(?:\\.\\d+)?)\\s*(mV|V)",
+    "columns": [
+      "Reading",
+      "Reading Unit"
+    ],
+    "value_fields": [
+      {
+        "column": "Reading",
+        "group_index": 0,
+        "unit_group_index": 1,
+        "unit_scale": {
+          "target": "V",
+          "table": {
+            "V": 1,
+            "mV": 0.001
+          }
+        },
+        "add_unit_column": true
+      }
+    ],
+    "builder_segments": [
+      {
+        "type": "text",
+        "value": "Reading: "
+      },
+      {
+        "type": "number",
+        "name": "Reading",
+        "kind": "decimal",
+        "units": [
+          {
+            "symbol": "V",
+            "scale": 1
+          },
+          {
+            "symbol": "mV",
+            "scale": 0.001
+          }
+        ],
+        "convertTo": "V",
+        "addUnitColumn": true
+      }
+    ],
+    "log_name_template": "{name}_{timestamp}.csv"
+  },
+  {
+    "name": "Example - Delimiter (CSV)",
+    "mode": "delimiter",
+    "delimiter": ",",
+    "fields": [
+      {
+        "index": 0,
+        "name": "Field0"
+      },
+      {
+        "index": 1,
+        "name": "Field1"
+      },
+      {
+        "index": 2,
+        "name": "Field2"
+      }
+    ],
+    "columns": [
+      "Field0",
+      "Field1",
+      "Field2"
+    ],
+    "log_name_template": "{name}_{timestamp}.csv"
+  }
+]

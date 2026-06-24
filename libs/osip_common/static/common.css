@@ -1,0 +1,447 @@
+/* =========================================================
+   OSIP Common UI Styles
+   All selectors are scoped to .osip-* to avoid collisions
+   with instrument-specific stylesheets.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   Connection bar
+   --------------------------------------------------------- */
+.osip-conn-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.osip-port-select {
+    padding: 4px 8px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: #1e1e1e;
+    color: #e0e0e0;
+    font-size: 13px;
+    min-width: 180px;
+    cursor: pointer;
+    outline: none;
+}
+
+.osip-port-select:focus {
+    border-color: #888;
+}
+
+.osip-conn-btn {
+    padding: 4px 14px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: #2a2a2a;
+    color: #e0e0e0;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+
+.osip-conn-btn:hover {
+    background: #3a3a3a;
+}
+
+.osip-conn-btn.connected {
+    border-color: #3a7a3a;
+    background: #1e3a1e;
+    color: #88cc88;
+}
+
+/* ---------------------------------------------------------
+   Status indicator
+   --------------------------------------------------------- */
+.osip-status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #555;
+    flex-shrink: 0;
+    transition: background 0.3s;
+}
+
+.osip-status-dot.connected {
+    background: #4caf50;
+    box-shadow: 0 0 6px #4caf5088;
+}
+
+.osip-status-label {
+    font-size: 12px;
+    color: #888;
+    white-space: nowrap;
+}
+
+.osip-status-label.connected {
+    color: #88cc88;
+}
+
+/* ---------------------------------------------------------
+   Screenshot button
+   --------------------------------------------------------- */
+.osip-screenshot-btn {
+    padding: 4px 8px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: #2a2a2a;
+    color: #bbb;
+    font-size: 14px;
+    cursor: pointer;
+    line-height: 1;
+    transition: background 0.15s;
+}
+
+.osip-screenshot-btn:hover {
+    background: #3a3a3a;
+    color: #e0e0e0;
+}
+
+/* ---------------------------------------------------------
+   Log explorer panel
+   --------------------------------------------------------- */
+.osip-log-explorer {
+    border: 1px solid #333;
+    border-radius: 6px;
+    background: #1a1a1a;
+    overflow: hidden;
+    font-size: 13px;
+    color: #c8c8c8;
+}
+
+.osip-log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: #222;
+    border-bottom: 1px solid #333;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.03em;
+}
+
+.osip-log-refresh-btn {
+    padding: 2px 8px;
+    border: 1px solid #444;
+    border-radius: 3px;
+    background: #2a2a2a;
+    color: #aaa;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.osip-log-refresh-btn:hover {
+    background: #3a3a3a;
+    color: #ddd;
+}
+
+/* Active recording badge */
+.osip-log-active-badge {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #1e1010;
+    border-bottom: 1px solid #3a2020;
+    color: #e57373;
+    font-size: 12px;
+}
+
+.osip-log-active-badge.visible {
+    display: flex;
+}
+
+.osip-log-active-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #e57373;
+    animation: osip-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes osip-pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+}
+
+/* File table */
+.osip-log-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.osip-log-table thead tr {
+    background: #1e1e1e;
+    border-bottom: 1px solid #333;
+}
+
+.osip-log-table th {
+    padding: 5px 10px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+}
+
+.osip-log-table td {
+    padding: 5px 10px;
+    border-bottom: 1px solid #252525;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.osip-log-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.osip-log-table tbody tr:hover td {
+    background: #202020;
+}
+
+.osip-log-filename {
+    font-family: monospace;
+    font-size: 12px;
+    color: #c8c8c8;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.osip-log-size {
+    color: #999;
+    white-space: nowrap;
+}
+
+.osip-log-modified {
+    color: #888;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+/* Action buttons */
+.osip-log-actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+}
+
+.osip-log-dl-btn,
+.osip-log-del-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    border: 1px solid #444;
+    background: #2a2a2a;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    color: #bbb;
+    transition: background 0.15s;
+}
+
+.osip-log-dl-btn:hover {
+    background: #1e3a5a;
+    border-color: #3a6a9a;
+    color: #80b8e8;
+}
+
+.osip-log-del-btn {
+    color: #c06060;
+}
+
+.osip-log-del-btn:hover {
+    background: #3a1e1e;
+    border-color: #7a3a3a;
+    color: #e08080;
+}
+
+.osip-log-del-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Empty state */
+.osip-log-empty {
+    padding: 18px 10px;
+    text-align: center;
+    color: #555;
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* ---------------------------------------------------------
+   Log explorer — header toolbar (upload / mkdir / refresh)
+   --------------------------------------------------------- */
+.osip-log-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.osip-log-toolbar-btn {
+    padding: 2px 7px;
+    border: 1px solid #444;
+    border-radius: 3px;
+    background: #2a2a2a;
+    color: #aaa;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    white-space: nowrap;
+}
+
+.osip-log-toolbar-btn:hover {
+    background: #3a3a3a;
+    color: #ddd;
+}
+
+/* ---------------------------------------------------------
+   Log explorer — breadcrumb nav
+   --------------------------------------------------------- */
+.osip-log-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 4px 10px;
+    background: #1c1c1c;
+    border-bottom: 1px solid #2a2a2a;
+    font-size: 12px;
+    min-height: 26px;
+}
+
+.osip-log-crumb {
+    color: #77aadd;
+    transition: color 0.1s;
+}
+
+.osip-log-crumb:not(.current) {
+    cursor: pointer;
+}
+
+.osip-log-crumb:not(.current):hover {
+    color: #aaccff;
+    text-decoration: underline;
+}
+
+.osip-log-crumb.current {
+    color: #c8c8c8;
+    cursor: default;
+}
+
+.osip-log-crumb-sep {
+    color: #555;
+    padding: 0 2px;
+    user-select: none;
+}
+
+/* ---------------------------------------------------------
+   Log explorer — folder rows
+   --------------------------------------------------------- */
+.osip-log-folder-row:hover td {
+    background: #1c1c26;
+}
+
+.osip-log-folder-name {
+    color: #aabbdd;
+    cursor: pointer;
+}
+
+.osip-log-folder-name:hover {
+    color: #ccddff;
+    text-decoration: underline;
+}
+
+/* ---------------------------------------------------------
+   Log explorer — rename button
+   --------------------------------------------------------- */
+.osip-log-ren-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    border: 1px solid #444;
+    background: #2a2a2a;
+    font-size: 13px;
+    cursor: pointer;
+    color: #bbb;
+    transition: background 0.15s;
+}
+
+.osip-log-ren-btn:hover {
+    background: #1e3a1e;
+    border-color: #3a6a3a;
+    color: #88cc88;
+}
+
+/* ---------------------------------------------------------
+   Log explorer — inline rename editor
+   --------------------------------------------------------- */
+.osip-log-rename-input {
+    width: 140px;
+    padding: 2px 6px;
+    background: #1e1e1e;
+    border: 1px solid #557;
+    border-radius: 3px;
+    color: #e0e0e0;
+    font-family: monospace;
+    font-size: 12px;
+    outline: none;
+    vertical-align: middle;
+}
+
+.osip-log-rename-input:focus {
+    border-color: #88a;
+}
+
+.osip-log-rename-save,
+.osip-log-rename-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
+    border-radius: 3px;
+    border: 1px solid #444;
+    background: #2a2a2a;
+    font-size: 12px;
+    cursor: pointer;
+    color: #bbb;
+    padding: 0;
+    vertical-align: middle;
+    transition: background 0.15s;
+}
+
+.osip-log-rename-save:hover {
+    background: #1e3a1e;
+    border-color: #3a6a3a;
+    color: #88cc88;
+}
+
+.osip-log-rename-cancel:hover {
+    background: #3a1e1e;
+    border-color: #7a3a3a;
+    color: #e08080;
+}
+
+.osip-log-rename-save:disabled,
+.osip-log-rename-cancel:disabled {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+}
